@@ -1,7 +1,11 @@
 export const SITE = {
   name: "Dr. Sanjana's Procare Physiotherapy & Rehabilitation Clinic",
   short: "Dr. Sanjana's Procare",
+  /** Public address of the site (set NEXT_PUBLIC_SITE_URL when deploying to another domain). */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://drsanjanasprocare.com",
   phone: "+918125275636",
+  /** WhatsApp number in wa.me format (country code, digits only). */
+  whatsapp: "918125275636",
   email: "dr.sanjanasprocarephysiotherapy@gmail.com",
   locationShort: "Narsingi, Hyderabad",
   address:
@@ -165,3 +169,9 @@ export const REVIEWS = [
     text: "Dr.Sanjana mam is one of the best I’ve seen so far. My wife Consulted her on multiple pain issues, She’s really put up concentration on every miner detail, The way she starts treatment and take it to peak level is very impressive, Within short span of time we started seeing the result, She explains in detail about the pain causing reasons and exercises to overcome them, Very affordable prices comparing to market, Very friendly nature Cons : It’s a bit hard to find the location for first time visitor, a board/sign with directions might help Thank you so much Dr. Sanjana for putting an end to long time pains Good luck 👍🏻",
   },
 ];
+
+/** wa.me link that opens a chat with the clinic, optionally with a prefilled message. */
+export function whatsappLink(message?: string) {
+  const base = `https://wa.me/${SITE.whatsapp}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}

@@ -316,6 +316,26 @@ body {
   flex: 0 0 20%;
   justify-content: flex-end;
 }
+/* Small laptops (between the tablet breakpoint and the 1140px container):
+   keep content off the screen edges and let the top bar shrink instead of overflowing. */
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .container,
+  .topbar-inner {
+    padding-inline: 20px;
+  }
+}
+/* Tablets and small laptops: the contact details wrap, the social icons stay on one row. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .topbar-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .topbar-social {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    margin-inline-start: 15px;
+  }
+}
 
 /* ==========================================================================
    Navbar
@@ -612,17 +632,29 @@ body {
     width: 100%;
   }
 }
+/* Tablets: keep the headline in the empty left part of the banner photo. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .hero-content {
+    width: 62%;
+  }
+}
 @media (max-width: 767px) {
+  /* Phones: the banner photo is shown whole at the bottom; its plain top
+     half (which starts curving into the wave at 42% of its height) is where
+     the text goes. Reserving 72vw below the text (image height = 1.2 x width,
+     wave starts 0.58 x 1.2 = 0.69 x width from the bottom) keeps the text
+     clear of the wave at every phone width. */
   .hero {
     padding: 10px;
-    background-image: url("/images/physio-banner-mobile.jpg");
-    background-position: bottom right;
+    background: #e8efff url("/images/physio-banner-mobile.jpg") bottom center / 100% auto no-repeat;
   }
   .hero-inner {
-    min-height: 380px;
+    min-height: 0;
+    padding: 24px 0 72vw;
+    align-items: flex-start;
   }
   .hero-content {
-    margin-top: -38px;
+    margin-top: 0;
     gap: 12px;
     padding: 0;
   }
@@ -1286,6 +1318,15 @@ body {
   right: -6px;
   z-index: 2;
 }
+/* when the slider reaches the screen edge, keep the arrows inside it */
+@media (max-width: 1180px) {
+  .ti-prev {
+    left: 0;
+  }
+  .ti-next {
+    right: 0;
+  }
+}
 .ti-dots {
   display: flex;
   justify-content: center;
@@ -1444,7 +1485,7 @@ body {
   padding-inline-start: 5px;
   transition: color 0.3s;
 }
-@media (min-width: 1025px) {
+@media (min-width: 1181px) {
   .footer-list a[href^="mailto"] span {
     white-space: nowrap;
   }
@@ -1552,15 +1593,20 @@ body {
 /* ==========================================================================
    Floating call button (Chaty widget)
    ========================================================================== */
-.floating-call {
+/* Quick-contact buttons (tablet/desktop) */
+.floating-actions {
   position: fixed;
   right: 25px;
   bottom: 25px;
   z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.floating-btn {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #03e78b;
   color: #fff;
   display: flex;
   align-items: center;
@@ -1568,13 +1614,87 @@ body {
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
   transition: transform 0.2s;
 }
-.floating-call svg {
+.floating-btn svg {
   width: 24px;
   height: 24px;
   fill: currentColor;
 }
-.floating-call:hover {
+.floating-btn:hover,
+.floating-btn:focus-visible {
   transform: scale(1.08);
+  color: #fff;
+}
+.floating-call {
+  background: #03e78b;
+}
+.floating-whatsapp {
+  background: #25d366;
+}
+.floating-whatsapp svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Quick-contact bar fixed to the bottom on phones */
+.mobile-action-bar {
+  display: none;
+}
+@media (max-width: 767px) {
+  .floating-actions {
+    display: none;
+  }
+  .mobile-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #fff;
+    box-shadow: 0 -2px 12px rgba(8, 53, 158, 0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mab-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    font-family: var(--ff-body);
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    text-decoration: none;
+  }
+  .mab-item:hover,
+  .mab-item:focus-visible {
+    color: #fff;
+    filter: brightness(1.08);
+  }
+  .mab-item svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  .mab-call {
+    background: var(--primary);
+  }
+  .mab-whatsapp {
+    background: #117a43;
+  }
+  .mab-book {
+    background: var(--secondary);
+    color: #08244f;
+  }
+  .mab-book:hover,
+  .mab-book:focus-visible {
+    color: #08244f;
+  }
+  /* keep the footer's last line clear of the bar */
+  body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ==========================================================================
@@ -2312,5 +2432,314 @@ body {
   }
   .contact-map iframe {
     height: 339px;
+  }
+}
+
+/* ==========================================================================
+   Rich text (service detail + blog post bodies)
+   Heading styles follow the original kit: h2 = secondary, h3 = 32/22px,
+   h4 = accent; margins follow the Hello Elementor theme reset.
+   ========================================================================== */
+.prose {
+  font-family: var(--ff-body);
+  font-size: var(--fs-text);
+  color: var(--text);
+}
+.prose-justify {
+  text-align: justify;
+}
+@media (max-width: 767px) {
+  /* narrow columns make justified text full of gaps */
+  .prose-justify {
+    text-align: start;
+  }
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 0.5rem 0 1rem;
+  color: var(--primary);
+  text-align: start;
+}
+.prose h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  line-height: 0.9em;
+  letter-spacing: var(--ls-secondary);
+}
+.prose h3 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1em;
+}
+.prose h4 {
+  font-family: var(--ff-body);
+  font-size: var(--fs-accent);
+  font-weight: 500;
+  line-height: var(--lh-accent);
+}
+.prose p {
+  margin: 0 0 0.9rem;
+}
+.prose ul,
+.prose ol {
+  margin: 0;
+  padding-left: 40px;
+  text-align: start;
+  list-style: disc outside;
+}
+.prose ol {
+  list-style-type: decimal;
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose a {
+  color: var(--primary);
+}
+.prose a:hover {
+  color: var(--secondary);
+}
+
+/* ==========================================================================
+   Service detail pages (/neuro-rehabilitation/ etc.)
+   ========================================================================== */
+.detail {
+  background: var(--soft);
+  padding: 50px 0;
+}
+.detail-inner {
+  display: flex;
+  gap: 29px;
+  align-items: flex-start;
+}
+.detail-main {
+  width: calc(70% - 29px * 0.7);
+  padding: 20px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.detail-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 30px;
+}
+.detail-side {
+  width: calc(30% - 29px * 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.side-card {
+  border: 16px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  background: var(--accent);
+}
+.side-box {
+  padding: 10px;
+}
+.side-card + .side-card .side-box {
+  padding: 20px;
+}
+.side-title {
+  margin: 0;
+  font-family: var(--ff-body);
+  font-size: var(--fs-accent);
+  font-weight: 500;
+  line-height: var(--lh-accent);
+  color: var(--primary);
+}
+.side-divider {
+  height: 3px;
+  margin: 12px 0 17px;
+  background: linear-gradient(90deg, var(--primary) 0%, rgba(8, 53, 158, 0.35) 60%, transparent 100%);
+}
+.side-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.side-menu a {
+  display: block;
+  padding: 19px 10px;
+  font-size: var(--fs-text);
+  line-height: 15px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.3s, color 0.3s;
+}
+.side-menu a:hover,
+.side-menu a:focus-visible {
+  background: var(--primary);
+  color: #fff;
+}
+.side-menu a.active {
+  background: var(--secondary);
+  color: #fff;
+}
+@media (max-width: 1024px) {
+  .detail-inner {
+    padding: 0 20px;
+  }
+}
+@media (max-width: 767px) {
+  .detail {
+    padding: 40px 0;
+  }
+  .detail-inner {
+    flex-direction: column;
+    padding: 0 15px;
+  }
+  .detail-main,
+  .detail-side {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Single blog post (/blogs/<slug>/)
+   ========================================================================== */
+.post-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 300px;
+  background-color: var(--secondary);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.post-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--secondary);
+  opacity: 0.7;
+}
+.post-banner-inner {
+  position: relative;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  text-align: center;
+}
+.post-banner-title {
+  margin: 0 0 30px;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-primary);
+  font-weight: 600;
+  line-height: var(--lh-primary);
+  letter-spacing: var(--ls-primary);
+  color: #fff;
+}
+.post-crumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.post-crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.post-crumbs a {
+  color: #fff;
+  text-decoration: none;
+  font-size: var(--fs-text);
+}
+.post-crumbs a:hover {
+  text-decoration: underline;
+}
+.post-crumbs svg {
+  width: 16px;
+  height: 16px;
+  fill: #fff;
+  padding: 0 2px;
+}
+.post {
+  padding: 50px 0 40px;
+}
+/* original column: 10px padding + 15px right margin inside the 1140px row */
+.post-inner {
+  padding: 0 35px 0 10px;
+}
+.post-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+/* the original's bullets hang in the margin, aligned with the text edge */
+.post .prose ul,
+.post .prose ol {
+  padding-left: 0;
+}
+.post .prose li {
+  margin-left: 0;
+}
+.post-share {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 36px;
+}
+.share-btn {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: filter 0.2s;
+}
+.share-btn:hover,
+.share-btn:focus-visible {
+  color: #fff;
+  filter: brightness(1.1);
+}
+.share-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.share-facebook {
+  background: #3b5998;
+}
+.share-whatsapp {
+  background: #25d366;
+}
+@media (max-width: 1024px) {
+  .post-banner {
+    min-height: 350px;
+  }
+  .post {
+    padding: 80px 0;
+  }
+  .post-inner {
+    padding: 0 20px;
+  }
+  .post-banner-inner {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+@media (max-width: 767px) {
+  .post-banner {
+    min-height: 300px;
+  }
+  .post {
+    padding: 60px 0;
+  }
+  .post .prose ul,
+  .post .prose ol {
+    padding-left: 18px;
   }
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Abhaya_Libre, Inter, Poppins } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import FloatingCall from "@/components/FloatingCall";
+import FloatingActions from "@/components/FloatingActions";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const abhaya = Abhaya_Libre({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-abhaya" });
@@ -10,6 +11,7 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600
 const inter = Inter({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
   title: "Dr. Sanjana's Procare Physiotherapy & Rehabilitation Clinic",
   description:
     "Trusted physiotherapy & rehabilitation clinic in Narsingi, Hyderabad — neuro rehabilitation, post-operative recovery, sports injury rehab and pain management.",
@@ -26,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="content">{children}</main>
         <Footer />
-        <FloatingCall />
+        <FloatingActions />
       </body>
     </html>
   );
